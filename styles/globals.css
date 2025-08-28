@@ -1,0 +1,724 @@
+:root{
+    --ink:#0b0f1f;
+    --glass:rgba(255,255,255,.82);
+    --txt:#0f172a;
+    --accent:#00bdbd;
+    --navi-shift-x: 0vw; /* 真ん中固定 */
+  }
+  
+  *{box-sizing:border-box}
+  html,body,#__next{height:100%}
+  html,body{
+    margin:0;padding:0;background:var(--ink);
+    font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP","Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple Color Emoji","Segoe UI Emoji",sans-serif
+  }
+  
+  /* === ページ骨格 / 背景レイヤー ==================== */
+  .page{ position:relative; width:100vw; height:100vh; overflow:hidden; color:#fff; }
+  .page__bg{ position:absolute; inset:0; z-index:0; }
+  .page__veil{
+    position:absolute; inset:0; z-index:1; pointer-events:none;
+    background:radial-gradient(1200px 800px at 20% 10%, rgba(255,255,255,.05), transparent),
+              radial-gradient(800px 600px at 80% 90%, rgba(0,189,189,.06), transparent);
+  }
+  .page__content{ position:relative; z-index:2; width:100%; height:100%; display:flex; align-items:center; justify-content:center; padding:24px; }
+  
+  /* === トップナビ（右上） ========================== */
+  .topnav{ position:fixed; right:20px; top:20px; z-index:4; display:flex; gap:8px; flex-wrap:wrap; }
+  .btn{
+    appearance:none; border:none; padding:10px 14px; border-radius:12px; font-weight:700; cursor:pointer;
+    background:rgba(255,255,255,.1); color:#fff; border:1px solid rgba(255,255,255,.18); text-decoration:none;
+  }
+  .btn:hover{ background:rgba(0,189,189,.25); border-color:rgba(0,189,189,.6); }
+  
+  /* ===== 旧ステージ定義（互換のため残置） ===== */
+  .stage{
+    width:100%; height:100%;
+    display:grid; grid-template-columns:minmax(320px, 520px) 1fr;
+    align-items:center; gap:24px;
+  }
+  @media (max-width: 960px){
+    .stage{ grid-template-columns:1fr; align-items:flex-end; gap:16px; padding-bottom:120px; }
+  }
+  .navi{ position:relative; z-index:3; }
+  .navi--left{ display:flex; align-items:flex-end; gap:16px; padding-left: clamp(8px, 3vw, 28px); }
+  .navi__char{ position:relative; }
+  .navi__img{ height:auto; width: clamp(240px, 32vw, 360px); object-fit:contain; filter: drop-shadow(0 18px 24px rgba(0,0,0,.35)); }
+  @media (max-width: 960px){
+    .navi--left{ justify-content:center; }
+    .navi__img{ width:min(52vw, 360px); }
+  }
+  .navi__bubble{
+    background:var(--glass); color:var(--txt);
+    border-radius:16px; padding:18px 20px; max-width:min(720px, 58vw);
+    box-shadow:0 10px 30px rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.6);
+  }
+  .navi__line{ margin:0; font-size:16px; line-height:1.9; }
+  .navi__caret{ display:inline-block; width:8px; height:18px; background:var(--txt); margin-left:6px; animation:blink 1s steps(1,end) infinite; vertical-align:baseline; }
+  @keyframes blink{ 50%{ opacity:0; } }
+  
+  /* ===== 新：中央キャラ／右メニュー／下部セリフ ===== */
+  .aa-stage{
+    position:relative;
+    width:100%; height:100%;
+    display:grid;
+    grid-template-columns: 1fr minmax(240px, 340px);
+    align-items:center;
+    gap:24px;
+    padding:24px;
+  }
+  @media (max-width: 960px){
+    .aa-stage{ grid-template-columns: 1fr; padding:16px; }
+  }
+  
+  /* 画面の幾何学的中央に絶対配置（フェード対応） */
+  .aa-navi{
+    position:absolute;
+    left:50%;
+    top:50%;
+    transform: translate(-50%, -50%);
+    z-index:2;
+    pointer-events:none;
+    transition: opacity .4s ease, transform .4s ease, filter .4s ease;
+  }
+  .aa-navi--hidden{
+    opacity:0;
+    transform: translate(-50%, calc(-50% + 12px));
+    filter: blur(2px);
+  }
+  .aa-navi--visible{
+    opacity:1;
+    transform: translate(-50%, -50%);
+    filter:none;
+  }
+  .aa-navi__img{
+    width: clamp(320px, 40vw, 580px);
+    height:auto;
+    filter: drop-shadow(0 18px 28px rgba(0,0,0,.35));
+    pointer-events:auto;
+  }
+  
+  /* ===== Stylish Side Menu (Glass + Neon Accent) ===== */
+  .aa-menu{
+    grid-column: 2 / 3;
+    align-self:center;
+    /* ラッパー幅にフィット（ラッパーでTOPと同寸に制御） */
+    width:100%;
+    max-height: 76vh;
+    padding:12px;
+    border-radius:16px;
+    color:#fff;
+    background: linear-gradient(180deg, rgba(22,26,45,.55), rgba(22,26,45,.38));
+    border:1px solid rgba(255,255,255,.14);
+    backdrop-filter: blur(10px);
+    box-shadow:
+      inset 0 0 0 1px rgba(255,255,255,.04),
+      0 12px 28px rgba(0,0,0,.28);
+    opacity:0; transform: translateX(10px) scale(.99);
+    transition: opacity .38s ease, transform .38s ease, box-shadow .3s ease;
+    z-index:3;
+  }
+  .aa-menu--visible{ opacity:1; transform:none; }
+  @media (max-width:960px){
+    .aa-menu{ grid-column: 1 / 2; justify-self:center; width:100%; }
+  }
+  .aa-menu__header{
+    display:flex; align-items:center; gap:10px;
+    padding:8px 10px 12px;
+    border-bottom: 1px solid rgba(255,255,255,.12);
+  }
+  .aa-menu__logoDot{
+    width:10px; height:10px; border-radius:50%;
+    background: radial-gradient(circle at 30% 30%, #00ffe6, #00bdbd 60%, rgba(0,189,189,.2) 100%);
+    box-shadow: 0 0 18px rgba(0,255,230,.55);
+  }
+  .aa-menu__titleText{
+    font-weight:900; letter-spacing:.08em; text-transform:uppercase;
+    opacity:.95;
+  }
+  .aa-menu__list{
+    list-style:none; margin:10px 0 0; padding:0;
+    display:flex; flex-direction:column; gap:10px; overflow:auto;
+    max-height: calc(76vh - 56px);
+    scrollbar-width: thin;
+  }
+  .aa-menu__list::-webkit-scrollbar{ height:8px; width:8px; }
+  .aa-menu__list::-webkit-scrollbar-thumb{ background:rgba(255,255,255,.18); border-radius:10px; }
+  .aa-menu__item{ min-height: 1px; }
+  .aa-menu__link{
+    position:relative;
+    display:grid; grid-template-columns: 26px 1fr 18px;
+    align-items:center; gap:12px;
+    padding:14px 14px;
+    border-radius:14px;
+    text-decoration:none; color:#fff;
+    background: rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.12);
+    transition: transform .14s ease, background .24s ease, border-color .24s ease, box-shadow .24s ease;
+    outline: none;
+  }
+  .aa-menu__link:hover{
+    transform: translateY(-2px);
+    background: radial-gradient(120% 120% at 0% 0%, rgba(0,189,189,.22), rgba(255,255,255,.06));
+    border-color: rgba(0,255,230,.45);
+    box-shadow: 0 10px 26px rgba(0,0,0,.22), 0 0 24px rgba(0,255,230,.18);
+  }
+  .aa-menu__link:focus-visible{
+    box-shadow: 0 0 0 3px rgba(0,255,230,.35);
+    border-color: rgba(0,255,230,.6);
+  }
+  .aa-menu__link.is-active{
+    border-color: rgba(0,255,230,.55);
+    background: linear-gradient(180deg, rgba(0,189,189,.26), rgba(255,255,255,.08));
+  }
+  .aa-menu__icon{ opacity:.9; display:inline-flex; align-items:center; justify-content:center; }
+  .aa-menu__chev{ opacity:.8; display:inline-flex; align-items:center; justify-content:center; transition: transform .16s ease, opacity .16s ease; }
+  .aa-menu__link:hover .aa-menu__chev{ transform: translateX(2px); opacity:1; }
+  .aa-menu__text{ display:flex; flex-direction:column; min-width:0; }
+  .aa-menu__title{ font-weight:800; letter-spacing:.02em; }
+  .aa-menu__sub{ opacity:.92; font-size:13px; line-height:1.6; }
+  .aa-menu__underline{
+    position:absolute; left:14px; right:14px; bottom:10px; height:2px; border-radius:2px;
+    background: linear-gradient(90deg, rgba(0,255,230,0), rgba(0,255,230,.9), rgba(0,255,230,0));
+    transform: scaleX(0); transform-origin:left; transition: transform .24s ease;
+    opacity:.75;
+  }
+  .aa-menu__link:hover .aa-menu__underline{ transform: scaleX(1); }
+  
+  /* ===== 逆転裁判風 ダイアログバー ===== */
+  .aa-dialog{
+    position:absolute; left:50%; bottom:24px; transform:translateX(-50%);
+    width:min(1100px, 94vw); z-index:3;
+    display:grid;
+    grid-template-columns: auto 1fr auto;
+    align-items:stretch;
+    gap:0;
+  }
+  .aa-dialog__name{
+    position:relative;
+    min-width: 168px;
+    padding: 10px 14px;
+    background: linear-gradient(180deg, #3C4B7A 0%, #253152 100%);
+    border:1px solid rgba(255,255,255,.25);
+    border-right:none;
+    border-radius: 12px 0 0 12px;
+    box-shadow: 0 6px 18px rgba(0,0,0,.35) inset, 0 10px 30px rgba(0,0,0,.25);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .aa-dialog__nameText{
+    font-weight:800; letter-spacing:.06em; color:#E8F0FF; white-space:nowrap;
+    text-shadow: 0 1px 0 rgba(0,0,0,.5);
+  }
+  .aa-dialog__inner{
+    background: rgba(12,12,16,.88);
+    color: #F5F8FF;
+    border:1px solid rgba(255,255,255,.22);
+    border-left:none;
+    border-right:none;
+    box-shadow: 0 8px 24px rgba(0,0,0,.35);
+    padding: 14px 18px;
+  }
+  .aa-dialog__text{
+    margin:0; font-size:18px; line-height:1.85; letter-spacing:.02em;
+    text-shadow: 0 1px 0 rgba(0,0,0,.4);
+  }
+  .aa-dialog__next{
+    display:flex; align-items:center; justify-content:center;
+    min-width: 44px;
+    padding: 10px 6px;
+    background: rgba(12,12,16,.88);
+    border:1px solid rgba(255,255,255,.22);
+    border-left:none;
+    border-radius: 0 12px 12px 0;
+    box-shadow: 0 8px 24px rgba(0,0,0,.35);
+  }
+  .aa-next-triangle{
+    display:inline-block; width: 0; height: 0;
+    border-left: 10px solid #E6ECFF;
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
+    animation: aaNextBlink 1.2s ease-in-out infinite;
+    opacity:.9;
+  }
+  @keyframes aaNextBlink{
+    0%, 60% { opacity:.25; transform: translateX(0); }
+    100%    { opacity:1;    transform: translateX(2px); }
+  }
+  .aa-caret{
+    display:inline-block; width:8px; height:20px; background:#E6ECFF;
+    margin-left:6px; animation:blink 1s steps(1,end) infinite; vertical-align:baseline;
+  }
+  @keyframes blink{ 50%{ opacity:0; } }
+  @media (max-width: 720px){
+    .aa-dialog{
+      bottom:16px;
+      grid-template-columns: auto 1fr 34px;
+      width:min(100%, 96vw);
+    }
+    .aa-dialog__name{ min-width: 112px; padding: 8px 10px; }
+    .aa-dialog__inner{ padding: 10px 12px; }
+    .aa-dialog__text{ font-size:15.5px; line-height:1.8; }
+  }
+  
+  /* ===== Loading Overlay（TOP導入用） ===== */
+  .aa-loading{
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:
+      radial-gradient(1000px 700px at 50% 40%, rgba(255,255,255,.06), rgba(0,0,0,.85)),
+      rgba(5,7,12,.9);
+    transition: opacity .35s ease, visibility .35s ease;
+  }
+  .aa-loading--hide{ opacity:0; visibility:hidden; }
+  
+  /* 提供アニメーション（Loading...） */
+  .loading-5 { display:flex; justify-content:center; align-items:center; }
+  .loading-5 p{ margin:0; }
+  .loading-5 span{
+    display:inline-block;
+    color:#30d025;
+    font-weight:600;
+    font-size: clamp(18px, 2.2vw, 28px);
+    letter-spacing:.04em;
+    animation: animation-loading-5 1s infinite;
+    text-shadow: 0 2px 0 rgba(0,0,0,.45);
+  }
+  .loading-5 span:nth-of-type(2){ animation-delay:.1s; }
+  .loading-5 span:nth-of-type(3){ animation-delay:.2s; }
+  .loading-5 span:nth-of-type(4){ animation-delay:.3s; }
+  .loading-5 span:nth-of-type(5){ animation-delay:.4s; }
+  .loading-5 span:nth-of-type(6){ animation-delay:.5s; }
+  .loading-5 span:nth-of-type(7){ animation-delay:.6s; }
+  .loading-5 span:nth-of-type(8){ animation-delay:.7s; }
+  .loading-5 span:nth-of-type(9){ animation-delay:.8s; }
+  .loading-5 span:nth-of-type(10){ animation-delay:.9s; }
+  @keyframes animation-loading-5 { 50% { transform: translateY(10px); } }
+  
+  /* ===== 強調テキスト（キャラ名など用） ===== */
+  .aa-highlight {
+    font-weight: 800;
+    color: #2cb1ff; /* 明るい青系（赤NG） */
+    text-shadow: 0 1px 2px rgba(0,0,0,.45);
+  }
+  
+  /* === 作品ページ：キャラ左ドック（モーダル時） === */
+  .aa-navi.aa-navi--dockLeft{
+    transform: translate(-70%, -50%) !important; /* 中央からやや左へ */
+  }
+  
+  /* === 作品ページ：サブメニュー（2段目） === */
+  .aa-submenuWrap{
+    grid-column: 2 / 3;
+    align-self:end;
+    /* ▼ 右端に寄せ、幅はTOPと同寸に */
+    justify-self:end;
+    width: min(440px, 92vw); /* ← ここを 440px に統一 */
+  }
+  @media (max-width: 960px){
+    .aa-submenuWrap{
+      grid-column: 1 / 2;
+      justify-self:center;
+      width: min(440px, 92vw);
+    }
+  }
+  .aa-submenu{
+    margin-top: 10px;
+    padding: 10px;
+    width:100%; /* ラッパー幅にフィット */
+  }
+  
+  /* === モーダル === */
+  .aa-modal__overlay{
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    background: rgba(5,7,12,.65);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: aaModalFade .25s ease;
+  }
+  @keyframes aaModalFade { from { opacity: 0 } to { opacity: 1 } }
+  
+  .aa-modal{
+    width: min(1100px, 94vw);
+    background: rgba(18,22,38,.92);
+    border:1px solid rgba(255,255,255,.18);
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.45), 0 0 40px rgba(0,255,230,.12);
+    overflow: hidden;
+    transform: translateY(6px);
+    animation: aaModalUp .28s ease forwards;
+  }
+  @keyframes aaModalUp { to { transform: translateY(0) } }
+  
+  .aa-modal__header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 12px 14px; border-bottom:1px solid rgba(255,255,255,.12);
+  }
+  .aa-modal__title{
+    margin:0; font-weight:900; letter-spacing:.02em;
+  }
+  .aa-modal__close{
+    appearance:none; border:none; background:transparent; color:#fff;
+    font-size:22px; line-height:1; cursor:pointer; padding:6px 8px; border-radius:8px;
+  }
+  .aa-modal__close:hover{ background: rgba(255,255,255,.08); }
+  .aa-modal__body{ padding:0; }
+  
+  .aa-modal__iframe{
+    width: 100%;
+    height: min(74vh, 820px);
+    border: none;
+    background: #000;
+  }
+  
+  /* === 右カラムに固定して幅もTOPと揃える（カテゴリ用） === */
+  .aa-menuDock{
+    grid-column: 2 / 3;
+    justify-self: end;
+    width: min(440px, 92vw); /* ← ここも 440px */
+  }
+  @media (max-width: 960px){
+    .aa-menuDock{
+      grid-column: 1 / 2;
+      justify-self: center;
+      width: min(440px, 92vw);
+    }
+  }
+
+/* =====▼▼ ここから追加：Enterボタン拡張 / 画像フェードイン ▼▼===== */
+
+/* Enter ボタン表示時は幅制限を解除してボタンを見せる */
+.aa-dialog__next--enter{
+  min-width: auto;
+  padding: 6px;
+}
+.aa-dialog__next .btn{
+  padding: 8px 14px;
+  font-weight: 800;
+  border-radius: 10px;
+  line-height: 1;
+}
+
+/* ストーリー各ステップで右側に画像をフェード表示 */
+.aa-imageBox{
+  position: absolute;
+  right: 5%;
+  top: 50%;
+  transform: translateY(-50%);
+  max-width: 320px;
+  opacity: 0;
+  transition: opacity .6s ease, transform .6s ease;
+}
+.aa-imageBox--visible{
+  opacity: 1;
+  transform: translateY(-50%) scale(1.02);
+}
+.aa-imageBox img{
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.35);
+}
+
+/* =====▲▲ 追加ここまで ▲▲===== */
+/* === 経歴ページ：右側画像のフェード表示 === */
+.aa-imageBox{
+    position:absolute;
+    right: 5%;
+    top:50%;
+    transform: translateY(-50%);
+    opacity:0;
+    transition: opacity .6s ease, transform .6s ease;
+    max-width: 360px;
+    pointer-events:none;
+    z-index:3;
+  }
+  .aa-imageBox--visible{
+    opacity:1;
+    transform: translateY(-50%); /* 初期と同じだが、将来スライド演出にも対応可 */
+  }
+  .aa-imageBox img{
+    width:100%;
+    height:auto;
+    border-radius:12px;
+    box-shadow: 0 12px 28px rgba(0,0,0,.35);
+  }
+  
+  /* フォームのフェードイン用（最後のステップで可視化） */
+  #contact-form.visible{ opacity:1 !important; }
+  /* ===== 経歴ページ：右側画像/フォームの共通ボックス ===== */
+.aa-sideBox{
+    grid-column: 2 / 3;
+    justify-self: end;
+    width: min(440px, 92vw);        /* TOPメニューと同幅 */
+    opacity: 0;
+    transform: translateX(8px);
+    transition: opacity .35s ease, transform .35s ease;
+    z-index: 3;
+  }
+  .aa-sideBox--visible{ opacity:1; transform:none; }
+  @media (max-width: 960px){
+    .aa-sideBox{ grid-column: 1 / 2; justify-self:center; width:min(440px, 92vw); }
+  }
+  
+  /* 画像（中身だけをふわっと） */
+  .aa-sideImage{
+    width: 100%;
+    height: auto;
+    border-radius: 14px;
+    box-shadow: 0 12px 28px rgba(0,0,0,.28);
+    display:block;
+    background: rgba(0,0,0,.2);
+  }
+  
+  /* フォームのカード */
+  .aa-sideCard{
+    background: linear-gradient(180deg, rgba(22,26,45,.58), rgba(22,26,45,.4));
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 16px;
+    backdrop-filter: blur(10px);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.04), 0 12px 28px rgba(0,0,0,.28);
+    overflow: hidden;
+  }
+  .aa-sideCard__head{
+    padding: 12px 14px;
+    font-weight: 900;
+    letter-spacing: .06em;
+    border-bottom: 1px solid rgba(255,255,255,.12);
+    opacity: .95;
+  }
+  .aa-sideCard__body{ padding: 14px; }
+  .aa-sideCard__actions{ padding: 4px 14px 14px; text-align: right; }
+  
+  /* 入力 */
+  .aa-field{ display:flex; flex-direction:column; gap:6px; margin-bottom: 12px; }
+  .aa-field__label{ font-size: 13px; opacity: .85; }
+  .aa-field__input,
+  .aa-field__textarea{
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,.14);
+    background: rgba(255,255,255,.06);
+    color: #fff;
+    outline: none;
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  .aa-field__textarea{ resize: vertical; }
+  .aa-field__input:focus,
+  .aa-field__textarea:focus{
+    border-color: rgba(0,255,230,.55);
+    box-shadow: 0 0 0 3px rgba(0,255,230,.25);
+  }
+  /* === Skills 専用：右サイドボックスのサイズ最適化（スクロール無し） === */
+.aa-sideBox.aa-sideBox--skills{
+    /* TOP/Worksメニューと同寸ベース */
+    grid-column: 2 / 3;
+    justify-self: end;
+    width: min(440px, 92vw);
+    /* 高さを固定し、内部でスクロールさせない（全て収める前提でレイアウト） */
+    max-height: 64vh;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  @media (max-width: 960px){
+    .aa-sideBox.aa-sideBox--skills{
+      grid-column: 1 / 2;
+      justify-self: center;
+      width: min(440px, 92vw);
+      max-height: 64vh;
+    }
+  }
+  
+  /* === Skills グリッド：4列 & 半分サイズ（カード・画像サイズ最適化） === */
+  .aa-skillGrid--4col{
+    grid-template-columns: repeat(4, 1fr) !important; /* 4列固定 */
+    gap: 8px !important;
+    padding: 10px !important;
+  }
+  
+  /* “半分サイズ”の見た目を作る：カード余白・画像サイズを抑える */
+  .aa-skillGrid__item--half{
+    padding: 6px !important;            /* 余白を半分程度に圧縮 */
+    border-radius: 10px !important;
+  }
+  
+  /* 画像の最大サイズを抑えて上下にはみ出さないようにする */
+  .aa-skillGrid__item--half .aa-skillGrid__img{
+    width: 100%;
+    height: auto;
+    /* 1行の高さを抑えるための上限（“半分サイズ”効果） */
+    max-height: clamp(48px, 10vh, 100px);
+    object-fit: contain;
+  }
+  
+  /* グリッド全体がサイドボックス内でスクロールを発生させないよう、
+     全体高さを抑制（2〜3段で収まる想定） */
+  .aa-sideBox--skills .aa-skillGrid{
+    height: 100%;
+    align-content: start;
+    overflow: hidden; /* 内部スクロールを禁止 */
+  }
+  /* === Skills: ベースのサイドボックス（既に無ければ） ===================== */
+.aa-sideBox{
+    grid-column: 2 / 3;
+    justify-self: end;
+    width: min(440px, 92vw);
+    background: rgba(22,26,45,.55);
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 14px;
+    color: #fff;
+    padding: 10px;
+    opacity: 0;
+    transform: translateX(8px) scale(.99);
+    transition: opacity .35s ease, transform .35s ease;
+    backdrop-filter: blur(10px);
+    z-index: 3;
+  }
+  .aa-sideBox--visible{ opacity:1; transform:none; }
+  @media (max-width:960px){
+    .aa-sideBox{
+      grid-column: 1 / 2;
+      justify-self: center;
+      width: min(440px, 92vw);
+    }
+  }
+  
+  /* === Skills: 右側ボックスの寸法最適化 ================================ */
+  .aa-sideBox.aa-sideBox--skills{
+    max-height: 66vh;          /* 収まり優先で高さを確保 */
+    display: flex;
+    flex-direction: column;
+  }
+  
+  /* === Skills: グリッド（4列固定・半分サイズ） ========================= */
+  .aa-skillGrid{
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    padding: 8px;
+    align-content: start;  /* 上から詰める */
+  }
+  
+  /* 1カードの見た目＆アニメーション（下からフェード） */
+  .aa-skillGrid__item{
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 10px;
+    padding: 6px;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.04);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity .35s ease, transform .35s ease;
+  }
+  .aa-skillGrid__item.is-visible{
+    opacity: 1;
+    transform: translateY(0);
+  }
+  
+  /* “半分サイズ”の画像制御（3段 * 4列で11枚OK） */
+  .aa-skillGrid__img{
+    width: 100%;
+    height: auto;
+    max-height: clamp(44px, 9vh, 84px); /* 小さめにして3段に収める */
+    object-fit: contain;
+    display: block;
+  }
+  
+  /* （任意）ホバーで少しだけ持ち上げる */
+  .aa-skillGrid__item.is-visible:hover{
+    transform: translateY(-2px);
+  }
+  /* === Floating Bubbles beside Navigator =================== */
+.aa-floatingBubbles{
+    position: absolute;
+    left: 12%;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    z-index: 3;
+  }
+  
+  .aa-bubble{
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(0,189,189,0.85), rgba(10,20,25,0.85));
+    border: 2px solid rgba(255,255,255,0.35);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.35), inset 0 0 10px rgba(255,255,255,0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(20px) scale(0.9);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  
+  /* 表示フラグ */
+  .aa-bubble.is-visible{
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  
+  /* 浮遊モーション */
+  .aa-bubble{
+    animation: floatY 4s ease-in-out infinite;
+  }
+  .aa-bubble:nth-child(2){ animation-delay: .5s; }
+  .aa-bubble:nth-child(3){ animation-delay: 1s; }
+  .aa-bubble:nth-child(4){ animation-delay: 1.5s; }
+  
+  @keyframes floatY{
+    0%,100%{ transform: translateY(0) scale(1); }
+    50%{ transform: translateY(-12px) scale(1.05); }
+  }
+  /* ===== スキルページの円形パーツ配置 ===== */
+.aa-floatingBubbles {
+    position: absolute;
+    left: 8%;
+    top: 50%;
+    transform: translateY(-50%);
+    display: grid;
+    grid-template-columns: repeat(2, 120px); /* 横2列 */
+    grid-template-rows: repeat(2, 120px);    /* 縦2行 */
+    gap: 20px; /* バブル同士の間隔 */
+    z-index: 2;
+  }
+  
+  .aa-bubble {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(0,189,189,0.9), rgba(0,189,189,0.6));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    text-align: center;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.25), 0 0 12px rgba(0,255,230,0.45);
+    opacity: 0;
+    transform: translateY(15px) scale(0.9);
+    transition: opacity .5s ease, transform .5s ease;
+  }
+  
+  .aa-bubble.is-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  
